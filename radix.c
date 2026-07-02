@@ -76,10 +76,13 @@ u64 bucket_index(f64 number, u64 bit) {
   return is_negative_le(number) ? (!bucket) & 1 : bucket + 2;
 }
 
-void prefix_sum(u64 *numbers, u64 size) {
+bool prefix_sum(u64 *numbers, u64 size) {
+  bool same = true;
   for (u64 i = 1; i < size; i++) {
+    if (numbers[i] != 0 && numbers[i] != size) same = false;
     numbers[i] += numbers[i-1];
   }
+  return same;
 }
 
 // assume no infinities, nans or subnormals for now.
@@ -94,7 +97,8 @@ void radix_sort(farray *a) {
       u64 count_index = bucket_index(a->data[index], bit);
       counts[count_index + 1]++;
     }
-    prefix_sum(counts, num_buckets + 1);
+    bool same = prefix_sum(counts, num_buckets + 1);
+    if (same) continue;
 
     for (u64 index = 0; index < a->size; index++) {
       u64 count_index = bucket_index(a->data[index], bit);
